@@ -2,19 +2,26 @@ package com.example.karchuvecha.data.repository
 
 import com.example.karchuvecha.data.dao.CategoryDao
 import com.example.karchuvecha.data.dao.ExpenseDao
+import com.example.karchuvecha.data.dao.ScheduleDao
 import com.example.karchuvecha.data.model.Category
 import com.example.karchuvecha.data.model.CategoryWithTotal
+import com.example.karchuvecha.data.model.DailyCompletion
 import com.example.karchuvecha.data.model.Expense
+import com.example.karchuvecha.data.model.ScheduleItem
 import kotlinx.coroutines.flow.Flow
 
 class ExpenseRepository(
     private val categoryDao: CategoryDao,
-    private val expenseDao: ExpenseDao
+    private val expenseDao: ExpenseDao,
+    private val scheduleDao: ScheduleDao
 ) {
     val allCategories: Flow<List<Category>> = categoryDao.getAllCategories()
     val allExpenses: Flow<List<Expense>> = expenseDao.getAllExpenses()
     val categoryTotals: Flow<List<CategoryWithTotal>> = expenseDao.getCategoryTotals()
     val totalSpending: Flow<Double> = expenseDao.getTotalSpending()
+
+    val allScheduleItems: Flow<List<ScheduleItem>> = scheduleDao.getAllScheduleItems()
+    val activeScheduleItems: Flow<List<ScheduleItem>> = scheduleDao.getActiveScheduleItems()
 
     suspend fun insertCategory(category: Category): Long {
         return categoryDao.insertCategory(category)
@@ -34,6 +41,41 @@ class ExpenseRepository(
 
     suspend fun updateExpense(expense: Expense) {
         expenseDao.updateExpense(expense)
+    }
+
+    suspend fun insertScheduleItem(item: ScheduleItem): Long {
+        return scheduleDao.insertScheduleItem(item)
+    }
+
+    suspend fun updateScheduleItem(item: ScheduleItem) {
+        scheduleDao.updateScheduleItem(item)
+    }
+
+    suspend fun deleteScheduleItem(item: ScheduleItem) {
+        scheduleDao.deleteScheduleItem(item)
+    }
+
+    fun getCompletionsForDate(date: String): Flow<List<DailyCompletion>> {
+        return scheduleDao.getCompletionsForDate(date)
+    }
+
+    suspend fun getCompletionsForDates(dates: List<String>): List<DailyCompletion> {
+        return scheduleDao.getCompletionsForDates(dates)
+    }
+
+    suspend fun toggleCompletion(scheduleItemId: Long, date: String, isCompleted: Boolean) {
+        val existing = scheduleDao.getCompletion(scheduleItemId, date)
+        if (existing != null) {
+            scheduleDao.updateCompletion(scheduleItemId, date, isCompleted)
+        } else {
+            scheduleDao.insertCompletion(
+                DailyCompletion(
+                    scheduleItemId = scheduleItemId,
+                    date = date,
+                    isCompleted = isCompleted
+                )
+            )
+        }
     }
 
     suspend fun initializeDefaultCategories() {

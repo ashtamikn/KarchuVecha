@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.PieChart
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -24,8 +26,10 @@ import androidx.navigation.compose.rememberNavController
 import com.example.karchuvecha.ui.screens.AddExpenseScreen
 import com.example.karchuvecha.ui.screens.CategoriesScreen
 import com.example.karchuvecha.ui.screens.ExpensesScreen
+import com.example.karchuvecha.ui.screens.ScheduleScreen
 import com.example.karchuvecha.ui.screens.SplashScreen
 import com.example.karchuvecha.ui.screens.SummaryScreen
+import com.example.karchuvecha.ui.screens.TrackerScreen
 import com.example.karchuvecha.ui.viewmodel.ExpenseViewModel
 
 sealed class Screen(val route: String, val title: String, val icon: ImageVector?) {
@@ -34,13 +38,17 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector?
     object Expenses : Screen("expenses", "Expenses", Icons.Default.List)
     object Categories : Screen("categories", "Categories", Icons.Default.Category)
     object Summary : Screen("summary", "Summary", Icons.Default.PieChart)
+    object Schedule : Screen("schedule", "Schedule", Icons.Default.Schedule)
+    object Tracker : Screen("tracker", "Tracker", Icons.Default.CheckCircle)
 }
 
 val bottomNavItems = listOf(
     Screen.AddExpense,
     Screen.Expenses,
     Screen.Categories,
-    Screen.Summary
+    Screen.Summary,
+    Screen.Schedule,
+    Screen.Tracker
 )
 
 @Composable
@@ -111,6 +119,12 @@ fun AppNavigation(viewModel: ExpenseViewModel) {
             }
             composable(Screen.Summary.route) {
                 SummaryScreen(viewModel = viewModel)
+            }
+            composable(Screen.Schedule.route) {
+                ScheduleScreen(viewModel = viewModel)
+            }
+            composable(Screen.Tracker.route) {
+                TrackerScreen(viewModel = viewModel)
             }
         }
     }
